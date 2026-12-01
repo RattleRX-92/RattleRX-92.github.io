@@ -4,13 +4,13 @@ Website portofolio pribadi yang dirancang dengan estetika retro-editorial untuk 
 
 ---
 
-## 🎮 Tentang Proyek
+## Tentang Proyek
 
 Website ini berfungsi sebagai pusat dokumentasi karya interaktif dan game edukasi maupun naratif berbasis web. Dibangun dengan struktur yang ringan, responsif, dan memperhatikan aspek aksesibilitas (*skip-link*, indikator fokus yang jelas, serta dukungan *prefers-reduced-motion*).
 
 ---
 
-## ✨ Fitur Utama
+## Fitur Utama
 
 - **Tampilan Retro-Editorial:** Perpaduan palet warna kertas hangat (`#f5f0df`) dan layar gelap (`#17212b`) dengan aksen hijau piksel (`#d8f16a`) serta tipografi bergaya monospace.
 - **Showcase Proyek Game:** Menampilkan daftar game lengkap dengan deskripsi mekanik, *tag* teknologi, dan pratinjau layar.
@@ -20,7 +20,7 @@ Website ini berfungsi sebagai pusat dokumentasi karya interaktif dan game edukas
 
 ---
 
-## 🕹️ Proyek Pilihan
+## Proyek Pilihan
 
 1. **Sergap Kartu: Remake**
    - *Genre:* Game Edukasi
@@ -38,7 +38,7 @@ Website ini berfungsi sebagai pusat dokumentasi karya interaktif dan game edukas
 
 ---
 
-## 🛠️ Teknologi yang Digunakan
+## Teknologi yang Digunakan
 
 - **HTML5** — Struktur semantik halaman dan aksesibilitas.
 - **CSS3** — Tata letak menggunakan CSS Grid & Flexbox, *custom properties* (variabel desain), dan desain responsif tanpa *framework* eksternal.
@@ -46,7 +46,7 @@ Website ini berfungsi sebagai pusat dokumentasi karya interaktif dan game edukas
 
 ---
 
-## 📁 Struktur Direktori
+## Struktur Direktori
 
 ```text
 ├── index.html          # Halaman utama portofolio
@@ -59,7 +59,7 @@ Website ini berfungsi sebagai pusat dokumentasi karya interaktif dan game edukas
 
 ---
 
-## 🚀 Cara Menjalankan Secara Lokal
+## Cara Menjalankan Secara Lokal
 
 1. *Clone* atau unduh repositori ini ke komputer lokal:
    ```bash
@@ -73,7 +73,7 @@ Website ini berfungsi sebagai pusat dokumentasi karya interaktif dan game edukas
 
 ---
 
-## 📬 Kontak
+## Kontak
 
 Tertarik berkolaborasi dalam pengembangan game atau proyek web? Hubungi melalui:
 - **Email / WhatsApp / Instagram / Itch.io** (Tersedia pada bagian kontak di halaman utama website).
