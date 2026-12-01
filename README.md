@@ -54,7 +54,6 @@ Website ini berfungsi sebagai pusat dokumentasi karya interaktif dan game edukas
 ├── tokens.css          # Variabel desain (warna, spasi, tipografi)
 ├── script.js           # Logika interaksi UI dan modal pratinjau
 ├── Sertif/             # Aset foto profil, tangkapan layar, dan dokumen sertifikat
-└── Subliminal/         # Aset media untuk proyek game Subliminal
 ```
 
 ---
