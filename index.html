@@ -42,7 +42,7 @@
           </div>
         </div>
         <figure class="hero-photo-wrap">
-          <img src="Sertif/foto%20profil.jpeg" alt="Razan Naufal Rafif">
+          <img id="hero-profile-photo" src="Sertif/foto%20profil.jpeg" alt="Razan Naufal Rafif">
         </figure>
       </div>
     </section>
@@ -338,7 +338,49 @@
       const image = document.getElementById('docImage');
       const titleEl = document.getElementById('docModalTitle');
       const closeBtn = document.getElementById('docCloseBtn');
+      const profilePhoto = document.getElementById('hero-profile-photo');
+      const profilePhotos = [
+        'Sertif/foto%20profil.jpeg',
+        'Sertif/foto%20profil%202.jpeg',
+        'Sertif/foto%20profil%203.jpeg',
+        'Sertif/foto%20profil%204.jpeg',
+        'Sertif/foto%20profil%205.jpeg'
+      ];
       let modalTrigger = null;
+
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        let currentPhoto = 0;
+        let changingPhoto = false;
+        const unavailablePhotos = new Set();
+
+        window.setInterval(() => {
+          if (document.hidden || changingPhoto) return;
+
+          let nextPhoto = (currentPhoto + 1) % profilePhotos.length;
+          while (nextPhoto !== currentPhoto && unavailablePhotos.has(nextPhoto)) {
+            nextPhoto = (nextPhoto + 1) % profilePhotos.length;
+          }
+          if (nextPhoto === currentPhoto) return;
+
+          changingPhoto = true;
+          const preloadedPhoto = new Image();
+          preloadedPhoto.onload = () => {
+            profilePhoto.classList.add('is-changing');
+            window.setTimeout(() => {
+              profilePhoto.src = profilePhotos[nextPhoto];
+              profilePhoto.classList.remove('is-changing');
+              currentPhoto = nextPhoto;
+              changingPhoto = false;
+            }, 180);
+          };
+          preloadedPhoto.onerror = () => {
+            console.error(`Foto profil tidak dapat dimuat: ${profilePhotos[nextPhoto]}`);
+            unavailablePhotos.add(nextPhoto);
+            changingPhoto = false;
+          };
+          preloadedPhoto.src = profilePhotos[nextPhoto];
+        }, 3000);
+      }
 
       document.querySelectorAll('.project-preview').forEach((preview) => {
         preview.addEventListener('error', () => {
