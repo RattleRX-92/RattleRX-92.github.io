@@ -285,6 +285,99 @@
           </div>
         </div>
 
+        <div class="doc-group">
+          <h3 class="doc-group-title">Dokumentasi</h3>
+          <div
+            class="committee-carousel"
+            data-committee-carousel
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Dokumentasi prestasi"
+            tabindex="0"
+          >
+            <article class="committee-slide" data-committee-slide aria-roledescription="slide" aria-label="1 dari 3">
+              <div class="committee-image">
+                <img
+                  src="Sertif/dokumentasi-clevio.jpeg"
+                  alt="Razan menerima trofi Juara Favorit Lomba Cipta Game 2025 dari Clevio Innovator Camp"
+                  loading="lazy"
+                  decoding="async"
+                >
+              </div>
+              <div class="committee-content">
+                <div class="committee-label">
+                  <span class="committee-badge">Nasional</span>
+                  <span class="committee-number" data-committee-number aria-live="polite">01 / 03</span>
+                </div>
+                <h4>Juara Favorit — Lomba Cipta Game 2025</h4>
+                <p>
+                  Menerima trofi Juara Favorit Tingkat Nasional dalam kompetisi pengembangan game yang diselenggarakan oleh Clevio Innovator Camp melalui karya game edukasi berbasis web, Klapy Clean.
+                </p>
+                <div class="committee-footer">
+                  <span><strong>Karya:</strong> Klapy Clean</span>
+                  <span><strong>Tahun:</strong> 2025</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="committee-slide" data-committee-slide aria-roledescription="slide" aria-label="2 dari 3" hidden>
+              <div class="committee-image">
+                <img
+                  src="Sertif/dokumentasi-sciencefest.jpeg"
+                  alt="Razan mempresentasikan poster infografis pada final Science Fest ITERA"
+                  loading="lazy"
+                  decoding="async"
+                >
+              </div>
+              <div class="committee-content">
+                <div class="committee-label">
+                  <span class="committee-badge">Nasional</span>
+                  <span class="committee-number" data-committee-number aria-live="polite">02 / 03</span>
+                </div>
+                <h4>Finalis Poster Infografis — Science Fest ITERA</h4>
+                <p>
+                  Mempresentasikan konsep visual dan analisis data di hadapan dewan juri pada babak final tingkat nasional Olimpiade Science Fest ITERA.
+                </p>
+                <div class="committee-footer">
+                  <span><strong>Bidang:</strong> Poster Infografis</span>
+                  <span><strong>Tahun:</strong> 2025</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="committee-slide" data-committee-slide aria-roledescription="slide" aria-label="3 dari 3" hidden>
+              <div class="committee-image">
+                <img
+                  src="Sertif/dokumentasi-osamakom.jpeg"
+                  alt="Razan mengerjakan ujian berbasis komputer OSAMAKOM"
+                  loading="lazy"
+                  decoding="async"
+                >
+              </div>
+              <div class="committee-content">
+                <div class="committee-label">
+                  <span class="committee-badge">Kompetisi</span>
+                  <span class="committee-number" data-committee-number aria-live="polite">03 / 03</span>
+                </div>
+                <h4>Finalis OSAMAKOM 2025</h4>
+                <p>
+                  Dokumentasi saat menyelesaikan tantangan pemecahan masalah logika dan matematika komputer pada sesi ujian berbasis komputer.
+                </p>
+                <div class="committee-footer">
+                  <span><strong>Bidang:</strong> Logika &amp; Matematika Komputer</span>
+                  <span><strong>Tahun:</strong> 2025</span>
+                </div>
+              </div>
+            </article>
+          </div>
+          <div class="committee-controls">
+            <div class="committee-buttons">
+              <button type="button" class="committee-arrow" data-committee-previous aria-label="Slide dokumentasi sebelumnya">&lt;</button>
+              <button type="button" class="committee-arrow" data-committee-next aria-label="Slide dokumentasi selanjutnya">&gt;</button>
+            </div>
+          </div>
+        </div>
+
         <div id="kepanitiaan" class="doc-group committee-group">
           <h3 class="doc-group-title">Kepanitiaan</h3>
           <div
@@ -401,13 +494,7 @@
       const titleEl = document.getElementById('docModalTitle');
       const closeBtn = document.getElementById('docCloseBtn');
       const profilePhoto = document.getElementById('hero-profile-photo');
-      const committeeCarousel = document.querySelector('[data-committee-carousel]');
-      const committeeSlides = committeeCarousel
-        ? Array.from(committeeCarousel.querySelectorAll('[data-committee-slide]'))
-        : [];
-      const committeePrevious = document.querySelector('[data-committee-previous]');
-      const committeeNext = document.querySelector('[data-committee-next]');
-      let activeCommitteeSlide = 0;
+      const carousels = [];
       const profilePhotos = [
         'Sertif/foto%20profil.jpeg',
         'Sertif/foto%20profil%203.jpeg',
@@ -415,25 +502,42 @@
       ];
       let modalTrigger = null;
 
-      function showCommitteeSlide(direction) {
-        if (committeeSlides.length < 2) return;
+      document.querySelectorAll('.doc-group').forEach((group) => {
+        const carousel = group.querySelector('[data-committee-carousel]');
+        if (!carousel) return;
 
-        committeeSlides[activeCommitteeSlide].hidden = true;
-        activeCommitteeSlide = (activeCommitteeSlide + direction + committeeSlides.length) % committeeSlides.length;
-        const nextSlide = committeeSlides[activeCommitteeSlide];
-        nextSlide.hidden = false;
-        nextSlide.style.setProperty('--committee-slide-offset', direction > 0 ? '1rem' : '-1rem');
-        nextSlide.classList.remove('is-entering');
-        window.requestAnimationFrame(() => nextSlide.classList.add('is-entering'));
-      }
+        const slides = Array.from(carousel.querySelectorAll('[data-committee-slide]'));
+        const previous = group.querySelector('[data-committee-previous]');
+        const next = group.querySelector('[data-committee-next]');
+        const state = {
+          group,
+          slides,
+          activeSlide: Math.max(slides.findIndex((slide) => !slide.hidden), 0)
+        };
+        carousels.push(state);
 
-      if (committeeCarousel && committeeSlides.length > 1 && committeePrevious && committeeNext) {
-        committeePrevious.addEventListener('click', () => showCommitteeSlide(-1));
-        committeeNext.addEventListener('click', () => showCommitteeSlide(1));
-        committeeSlides.forEach((slide) => {
-          slide.addEventListener('animationend', () => slide.classList.remove('is-entering'));
-        });
-      }
+        function showSlide(direction) {
+          if (slides.length < 2) return;
+
+          slides[state.activeSlide].hidden = true;
+          state.activeSlide = (state.activeSlide + direction + slides.length) % slides.length;
+          const nextSlide = slides[state.activeSlide];
+          nextSlide.hidden = false;
+          nextSlide.style.setProperty('--committee-slide-offset', direction > 0 ? '1rem' : '-1rem');
+          nextSlide.classList.remove('is-entering');
+          window.requestAnimationFrame(() => nextSlide.classList.add('is-entering'));
+        }
+
+        if (slides.length > 1 && previous && next) {
+          previous.addEventListener('click', () => showSlide(-1));
+          next.addEventListener('click', () => showSlide(1));
+          slides.forEach((slide) => {
+            slide.addEventListener('animationend', () => slide.classList.remove('is-entering'));
+          });
+        }
+
+        state.showSlide = showSlide;
+      });
 
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         let currentPhoto = 0;
@@ -541,14 +645,10 @@
         if (e.target === modal) closeModal();
       });
       document.addEventListener('keydown', (e) => {
-        if (
-          committeeCarousel &&
-          committeeCarousel.parentElement.contains(document.activeElement) &&
-          !modal.classList.contains('is-open') &&
-          (e.key === 'ArrowLeft' || e.key === 'ArrowRight')
-        ) {
+        const focusedCarousel = carousels.find((state) => state.group.contains(document.activeElement));
+        if (focusedCarousel && !modal.classList.contains('is-open') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
           e.preventDefault();
-          showCommitteeSlide(e.key === 'ArrowRight' ? 1 : -1);
+          focusedCarousel.showSlide(e.key === 'ArrowRight' ? 1 : -1);
         }
         if (e.key === 'Escape') {
           if (navLinks.classList.contains('is-open')) {
