@@ -268,7 +268,7 @@ h1 em {
   aspect-ratio: 4 / 5;
   object-fit: cover;
   object-position: center 30%;
-  transition: opacity .2s ease;
+  transition: opacity .6s ease;
 }
 
 .hero-photo-wrap img.is-changing {

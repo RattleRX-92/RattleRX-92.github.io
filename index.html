@@ -410,9 +410,7 @@
       let activeCommitteeSlide = 0;
       const profilePhotos = [
         'Sertif/foto%20profil.jpeg',
-        'Sertif/foto%20profil%202.jpeg',
         'Sertif/foto%20profil%203.jpeg',
-        'Sertif/foto%20profil%204.jpeg',
         'Sertif/foto%20profil%205.jpeg'
       ];
       let modalTrigger = null;
@@ -460,7 +458,7 @@
               profilePhoto.classList.remove('is-changing');
               currentPhoto = nextPhoto;
               changingPhoto = false;
-            }, 180);
+            }, 600);
           };
           preloadedPhoto.onerror = () => {
             console.error(`Foto profil tidak dapat dimuat: ${profilePhotos[nextPhoto]}`);
@@ -468,7 +466,7 @@
             changingPhoto = false;
           };
           preloadedPhoto.src = profilePhotos[nextPhoto];
-        }, 3);
+        }, 3000);
       }
 
       document.querySelectorAll('.project-preview').forEach((preview) => {
