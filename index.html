@@ -287,6 +287,75 @@
             </div>
           </div>
         </div>
+
+        <div class="doc-group committee-group">
+          <h3 class="doc-group-title">Kepanitiaan</h3>
+          <div
+            class="committee-carousel"
+            data-committee-carousel
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Pengalaman kepanitiaan"
+            tabindex="0"
+          >
+            <article class="committee-slide" data-committee-slide aria-roledescription="slide" aria-label="1 dari 2">
+              <div class="committee-image">
+                <img
+                  src="Sertif/%20Youth%20Project%20VIII%20(Scrabble).jpeg"
+                  alt="Dokumentasi kepanitiaan Youth Project VIII untuk kompetisi Scrabble"
+                  loading="lazy"
+                  decoding="async"
+                >
+              </div>
+              <div class="committee-content">
+                <div class="committee-label">
+                  <span class="committee-badge">Organization / Committee</span>
+                  <span class="committee-number" data-committee-number aria-live="polite">01 / 02</span>
+                </div>
+                <h4>Panitia Youth Project VIII – Divisi Acara (Scrabble)</h4>
+                <p>
+                  Berperan sebagai anggota Divisi Acara pada kompetisi Scrabble di ajang Youth Project VIII. Bertanggung jawab penuh dalam mengelola pendataan dan absensi peserta secara akurat, serta mengawal jalannya rundown kegiatan guna memastikan setiap babak pertandingan berlangsung tepat waktu dan tertib.
+                </p>
+                <div class="committee-footer">
+                  <span><strong>Role:</strong> Divisi Acara</span>
+                  <span><strong>Year:</strong> 2025</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="committee-slide" data-committee-slide aria-roledescription="slide" aria-label="2 dari 2" hidden>
+              <div class="committee-image">
+                <img
+                  src="Sertif/Panitia%20Acara%20FMIF.jpeg"
+                  alt="Dokumentasi kepanitiaan First Meet Informatika 26"
+                  loading="lazy"
+                  decoding="async"
+                >
+              </div>
+              <div class="committee-content">
+                <div class="committee-label">
+                  <span class="committee-badge">Organization / Committee</span>
+                  <span class="committee-number" data-committee-number aria-live="polite">02 / 02</span>
+                </div>
+                <h4>Panitia First Meet Informatika 26 (FMIF) – Divisi Acara</h4>
+                <p>
+                  Berkontribusi dalam Divisi Acara pada kegiatan penyambutan mahasiswa baru First Meet Informatika 26 (FMIF). Bertanggung jawab dalam merancang konsep acara, menyusun rundown kegiatan, serta mengoordinasikan teknis pelaksanaan di lapangan agar seluruh rangkaian segmen berjalan dinamis dan tepat waktu.
+                </p>
+                <div class="committee-footer">
+                  <span><strong>Role:</strong> Divisi Acara</span>
+                  <span><strong>Year:</strong> 2026</span>
+                </div>
+              </div>
+            </article>
+          </div>
+          <div class="committee-controls">
+            <p class="committee-hint">Gunakan tombol panah atau tombol ← / →</p>
+            <div class="committee-buttons">
+              <button type="button" class="committee-arrow" data-committee-previous aria-label="Slide sebelumnya">&lt;</button>
+              <button type="button" class="committee-arrow" data-committee-next aria-label="Slide selanjutnya">&gt;</button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -339,6 +408,13 @@
       const titleEl = document.getElementById('docModalTitle');
       const closeBtn = document.getElementById('docCloseBtn');
       const profilePhoto = document.getElementById('hero-profile-photo');
+      const committeeCarousel = document.querySelector('[data-committee-carousel]');
+      const committeeSlides = committeeCarousel
+        ? Array.from(committeeCarousel.querySelectorAll('[data-committee-slide]'))
+        : [];
+      const committeePrevious = document.querySelector('[data-committee-previous]');
+      const committeeNext = document.querySelector('[data-committee-next]');
+      let activeCommitteeSlide = 0;
       const profilePhotos = [
         'Sertif/foto%20profil.jpeg',
         'Sertif/foto%20profil%202.jpeg',
@@ -347,6 +423,26 @@
         'Sertif/foto%20profil%205.jpeg'
       ];
       let modalTrigger = null;
+
+      function showCommitteeSlide(direction) {
+        if (committeeSlides.length < 2) return;
+
+        committeeSlides[activeCommitteeSlide].hidden = true;
+        activeCommitteeSlide = (activeCommitteeSlide + direction + committeeSlides.length) % committeeSlides.length;
+        const nextSlide = committeeSlides[activeCommitteeSlide];
+        nextSlide.hidden = false;
+        nextSlide.style.setProperty('--committee-slide-offset', direction > 0 ? '1rem' : '-1rem');
+        nextSlide.classList.remove('is-entering');
+        window.requestAnimationFrame(() => nextSlide.classList.add('is-entering'));
+      }
+
+      if (committeeCarousel && committeeSlides.length > 1 && committeePrevious && committeeNext) {
+        committeePrevious.addEventListener('click', () => showCommitteeSlide(-1));
+        committeeNext.addEventListener('click', () => showCommitteeSlide(1));
+        committeeSlides.forEach((slide) => {
+          slide.addEventListener('animationend', () => slide.classList.remove('is-entering'));
+        });
+      }
 
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         let currentPhoto = 0;
@@ -379,7 +475,7 @@
             changingPhoto = false;
           };
           preloadedPhoto.src = profilePhotos[nextPhoto];
-        }, 3000);
+        }, 3);
       }
 
       document.querySelectorAll('.project-preview').forEach((preview) => {
@@ -454,6 +550,15 @@
         if (e.target === modal) closeModal();
       });
       document.addEventListener('keydown', (e) => {
+        if (
+          committeeCarousel &&
+          committeeCarousel.parentElement.contains(document.activeElement) &&
+          !modal.classList.contains('is-open') &&
+          (e.key === 'ArrowLeft' || e.key === 'ArrowRight')
+        ) {
+          e.preventDefault();
+          showCommitteeSlide(e.key === 'ArrowRight' ? 1 : -1);
+        }
         if (e.key === 'Escape') {
           if (navLinks.classList.contains('is-open')) {
             closeNavigation();
