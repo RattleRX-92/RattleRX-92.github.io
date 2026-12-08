@@ -1,19 +1,19 @@
 :root {
   color-scheme: light;
 
-  --paper: #f5f0df;
-  --surface: #fffaf0;
-  --ink: #17212b;
-  --muted: #435061;
-  --line: #c8c0ae;
-  --screen: #17212b;
-  --screen-raised: #242f3c;
-  --screen-text: #f8f3e7;
-  --screen-muted: #d7dce4;
-  --accent: #9c2e25;
-  --accent-bright: #d94d35;
-  --pixel: #d8f16a;
-  --focus: #8e2b22;
+  --paper: #f4f6f4;
+  --surface: #ffffff;
+  --ink: #1d2b27;
+  --muted: #596862;
+  --line: #d9e1dd;
+  --screen: #183b33;
+  --screen-raised: #244a41;
+  --screen-text: #f7faf8;
+  --screen-muted: #d0ddd7;
+  --accent: #286b55;
+  --accent-bright: #4a8a70;
+  --pixel: #b6d2c5;
+  --focus: #286b55;
 
   --space-1: 8px;
   --space-2: 16px;
@@ -33,6 +33,7 @@
   --text-4xl: 3.052rem;
   --text-5xl: 3.815rem;
 
-  --font-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-game: "Courier New", Courier, monospace;
+  --font-body: "DM Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-heading: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-game: var(--font-body);
 }
