@@ -11,16 +11,100 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="site.css">
+  <style>
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #121a17;
+      --surface: #1a2520;
+      --ink: #e6eee9;
+      --muted: #b2c0b9;
+      --line: #34453d;
+      --screen: #0d211b;
+      --screen-raised: #18362d;
+      --screen-text: #f3f8f4;
+      --screen-muted: #c0cec7;
+      --accent: #8fc5a6;
+      --accent-bright: #78ad90;
+      --pixel: #c4e3d2;
+      --focus: #b8e4cb;
+    }
+
+    .brand-cluster {
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      gap: var(--space-1);
+    }
+
+    .theme-toggle {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--pixel);
+      border-radius: 50%;
+      background: transparent;
+      color: var(--pixel);
+      cursor: pointer;
+    }
+
+    .theme-toggle:hover {
+      background: var(--pixel);
+      color: var(--screen);
+    }
+
+    .theme-toggle svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+
+    .theme-toggle .sun-icon {
+      display: none;
+    }
+
+    :root[data-theme="dark"] .theme-toggle .moon-icon {
+      display: none;
+    }
+
+    :root[data-theme="dark"] .theme-toggle .sun-icon {
+      display: block;
+    }
+  </style>
+  <script>
+    try {
+      if (window.localStorage.getItem('portfolio-theme') === 'dark') {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    } catch (error) {
+      console.warn('Preferensi tema tidak dapat dibaca.', error);
+    }
+  </script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main-content">Lewati ke konten</a>
 
   <header class="site-header">
     <div class="wrap nav">
-      <a href="#top" class="brand">
+      <div class="brand-cluster">
         <img class="brand-avatar" src="Sertif/foto%20profil.jpeg" alt="">
-        <span>Razan Naufal Rafif</span>
-      </a>
+        <button type="button" class="theme-toggle" aria-label="Aktifkan mode gelap" aria-pressed="false" title="Aktifkan mode gelap">
+          <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"></path>
+          </svg>
+          <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+          </svg>
+        </button>
+        <a href="#top" class="brand">Razan Naufal Rafif</a>
+      </div>
       <button type="button" class="nav-toggle" aria-controls="primary-navigation" aria-expanded="false" aria-label="Buka navigasi utama">Menu</button>
       <nav class="nav-links" id="primary-navigation" aria-label="Navigasi utama">
         <a href="#tentang">Tentang</a>
@@ -492,6 +576,7 @@
     (function () {
       const navToggle = document.querySelector('.nav-toggle');
       const navLinks = document.getElementById('primary-navigation');
+      const themeToggle = document.querySelector('.theme-toggle');
       const modal = document.getElementById('docModal');
       const frame = document.getElementById('docFrame');
       const image = document.getElementById('docImage');
@@ -505,6 +590,27 @@
         'Sertif/foto%20profil%205.jpeg'
       ];
       let modalTrigger = null;
+
+      function setTheme(isDark) {
+        const theme = isDark ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+        themeToggle.setAttribute('aria-pressed', String(isDark));
+        const label = isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap';
+        themeToggle.setAttribute('aria-label', label);
+        themeToggle.setAttribute('title', label);
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', isDark ? '#0d211b' : '#183b33');
+
+        try {
+          window.localStorage.setItem('portfolio-theme', theme);
+        } catch (error) {
+          console.warn('Preferensi tema tidak dapat disimpan.', error);
+        }
+      }
+
+      setTheme(document.documentElement.dataset.theme === 'dark');
+      themeToggle.addEventListener('click', () => {
+        setTheme(document.documentElement.dataset.theme !== 'dark');
+      });
 
       document.querySelectorAll('.doc-group').forEach((group) => {
         const carousel = group.querySelector('[data-committee-carousel]');
