@@ -530,6 +530,48 @@ h2 {
   outline-offset: 4px;
 }
 
+.project-carousel-controls {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.project-carousel-arrow {
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--pixel);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--pixel);
+  font: inherit;
+  font-size: var(--text-lg);
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease, transform .15s ease;
+}
+
+.project-carousel-arrow:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: var(--pixel);
+  color: var(--screen);
+}
+
+.project-carousel-arrow:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.project-carousel-status {
+  min-width: 112px;
+  color: var(--screen-muted);
+  font-family: var(--font-game);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
 .project-top {
   grid-area: top;
   display: flex;
@@ -1268,6 +1310,12 @@ h2 {
   .footer-bottom {
     align-items: flex-start;
     flex-direction: column;
+  }
+}
+
+@media (max-width: 760px), (prefers-reduced-motion: reduce) {
+  .project-carousel-controls {
+    display: none;
   }
 }
 

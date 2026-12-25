@@ -190,7 +190,7 @@
           </div>
         </div>
 
-        <div class="project-track-viewport">
+        <div class="project-track-viewport" role="region" aria-roledescription="carousel" aria-label="Proyek pilihan" tabindex="0">
           <div class="project-grid">
           <a href="https://rattlexnakero.itch.io/sergap-kartu" target="_blank" rel="noopener" class="project-card" aria-label="Buka Sergap Kartu: Remake di Itch.io (tab baru)" aria-describedby="sergap-description">
               <div class="project-top">
@@ -252,6 +252,11 @@
             </ul>
           </a>
           </div>
+        </div>
+        <div class="project-carousel-controls" aria-label="Navigasi proyek">
+          <button type="button" class="project-carousel-arrow" data-project-previous aria-label="Proyek sebelumnya" disabled>&larr;</button>
+          <span class="project-carousel-status" data-project-status aria-live="polite">Proyek 1 dari 3</span>
+          <button type="button" class="project-carousel-arrow" data-project-next aria-label="Proyek berikutnya">&rarr;</button>
         </div>
       </div>
     </section>
@@ -643,6 +648,49 @@
       themeToggle.addEventListener('click', () => {
         setTheme(document.documentElement.dataset.theme !== 'dark');
       });
+
+      const projectViewport = document.querySelector('.project-track-viewport');
+      const projectCards = Array.from(projectViewport.querySelectorAll('.project-card'));
+      const projectPrevious = document.querySelector('[data-project-previous]');
+      const projectNext = document.querySelector('[data-project-next]');
+      const projectStatus = document.querySelector('[data-project-status]');
+
+      function activeProjectIndex() {
+        const maxScroll = projectViewport.scrollWidth - projectViewport.clientWidth;
+        if (maxScroll - projectViewport.scrollLeft <= 2) return projectCards.length - 1;
+
+        const viewportLeft = projectViewport.getBoundingClientRect().left;
+        let activeIndex = 0;
+        projectCards.forEach((card, index) => {
+          if (card.getBoundingClientRect().left <= viewportLeft + 2) activeIndex = index;
+        });
+        return activeIndex;
+      }
+
+      function updateProjectCarousel() {
+        const activeIndex = activeProjectIndex();
+        projectPrevious.disabled = activeIndex === 0;
+        projectNext.disabled = activeIndex === projectCards.length - 1;
+        projectStatus.textContent = `Proyek ${activeIndex + 1} dari ${projectCards.length}`;
+      }
+
+      function moveProjectCarousel(direction) {
+        const targetIndex = Math.max(0, Math.min(projectCards.length - 1, activeProjectIndex() + direction));
+        const viewportLeft = projectViewport.getBoundingClientRect().left;
+        const targetLeft = projectViewport.scrollLeft
+          + projectCards[targetIndex].getBoundingClientRect().left
+          - viewportLeft;
+        projectViewport.scrollTo({
+          left: targetLeft,
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+        });
+      }
+
+      projectPrevious.addEventListener('click', () => moveProjectCarousel(-1));
+      projectNext.addEventListener('click', () => moveProjectCarousel(1));
+      projectViewport.addEventListener('scroll', updateProjectCarousel, { passive: true });
+      window.addEventListener('resize', updateProjectCarousel);
+      updateProjectCarousel();
 
       document.querySelectorAll('.doc-group').forEach((group) => {
         const carousel = group.querySelector('[data-committee-carousel]');
