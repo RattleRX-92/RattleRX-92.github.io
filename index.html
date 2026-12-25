@@ -94,20 +94,22 @@
     <div class="wrap nav">
       <div class="brand-cluster">
         <img class="brand-avatar" src="Sertif/foto%20profil.jpeg" alt="">
-        <button type="button" class="theme-toggle" aria-label="Aktifkan mode gelap" aria-pressed="false" title="Aktifkan mode gelap">
-          <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"></path>
-          </svg>
-          <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
-          </svg>
-        </button>
         <a href="#top" class="brand">Razan Naufal Rafif</a>
       </div>
       <button type="button" class="nav-toggle" aria-controls="primary-navigation" aria-expanded="false" aria-label="Buka navigasi utama">Menu</button>
       <nav class="nav-links" id="primary-navigation" aria-label="Navigasi utama">
-        <a href="#tentang">Tentang</a>
+        <div class="nav-about-group">
+          <button type="button" class="theme-toggle" aria-label="Aktifkan mode gelap" aria-pressed="false" title="Aktifkan mode gelap">
+            <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"></path>
+            </svg>
+            <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l-1.42-1.42m11.3-11.3 1.42-1.42"></path>
+            </svg>
+          </button>
+          <a href="#tentang">Tentang</a>
+        </div>
         <a href="#proyek">Proyek</a>
         <a href="#prestasi">Prestasi</a>
         <a href="#kepanitiaan">Kepanitiaan</a>
@@ -123,7 +125,7 @@
           <p class="eyebrow">Game developer · edukasi & cerita</p>
           <h1>Mengubah budaya, ide, dan cerita <em>jadi game.</em></h1>
           <p class="hero-copy">
-            Saya suka mengubah hal-hal dekat menjadi sesuatu yang seru dimainkan—seperti Aksara Lampung di <strong>Sergap Kartu</strong> dan kebiasaan menjaga kebersihan di <strong>Klapy Clean</strong>.
+            Merancang aplikasi web dan pengalaman interaktif dengan perpaduan kode, kreativitas, dan desain yang bersih
           </p>
           <div class="hero-actions">
             <a href="#proyek" class="button">Pilih game ↓</a>
@@ -183,10 +185,10 @@
             <p class="eyebrow">Proyek pilihan</p>
             <h2>Game yang saya buat</h2>
           </div>
-          <p class="section-note">Tiga game; dua di antaranya meraih penghargaan tingkat nasional.</p>
         </div>
 
-        <div class="project-grid">
+        <div class="project-track-viewport">
+          <div class="project-grid">
           <a href="https://rattlexnakero.itch.io/sergap-kartu" target="_blank" rel="noopener" class="project-card" aria-label="Buka Sergap Kartu: Remake di Itch.io (tab baru)" aria-describedby="sergap-description">
               <div class="project-top">
                 <span class="project-type">Game edukasi · desain & pemrograman</span>
@@ -246,6 +248,7 @@
               <li>Stress bar · banyak akhir cerita</li>
             </ul>
           </a>
+          </div>
         </div>
       </div>
     </section>
@@ -257,7 +260,7 @@
             <p class="eyebrow">Pencapaian & apresiasi</p>
             <h2>Prestasi</h2>
           </div>
-          <p class="section-note">Piagam dan sertifikat 2024–2026 di bidang menulis, informatika, dan pengembangan game.</p>
+          <p class="section-note">Piagam dan sertifikat di bidang menulis, informatika, dan pengembangan game.</p>
         </div>
 
         <div class="doc-group">
@@ -814,6 +817,55 @@
         }
       });
     })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    const projectMotion = gsap.matchMedia();
+    projectMotion.add('(min-width: 761px) and (prefers-reduced-motion: no-preference)', () => {
+      const section = document.querySelector('.work-section');
+      const viewport = section.querySelector('.project-track-viewport');
+      const grid = viewport.querySelector('.project-grid');
+      const cards = gsap.utils.toArray('.project-card', grid);
+      const scrollDistance = () => Math.max(grid.scrollWidth - viewport.clientWidth, 0);
+
+      const horizontalTween = gsap.to(grid, {
+        x: () => -scrollDistance(),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 72px',
+          end: () => `+=${scrollDistance()}`,
+          pin: true,
+          scrub: 1,
+          invalidateOnRefresh: true
+        }
+      });
+
+      cards.forEach((card) => {
+        const preview = card.querySelector('.project-preview');
+        if (!preview) return;
+
+        gsap.fromTo(preview, {
+          xPercent: -8,
+          scale: 1.15
+        }, {
+          xPercent: 8,
+          scale: 1.15,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: card,
+            containerAnimation: horizontalTween,
+            start: 'left right',
+            end: 'right left',
+            scrub: true
+          }
+        });
+      });
+    });
   </script>
 
 </body>

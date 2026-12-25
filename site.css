@@ -95,6 +95,12 @@ button:focus-visible {
   gap: var(--space-3);
 }
 
+.nav-about-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
 .nav-links a {
   min-height: 44px;
   display: inline-flex;
@@ -929,17 +935,27 @@ h2 {
 
   .nav {
     min-height: 64px;
+    flex-wrap: wrap;
+  }
+
+  .brand-cluster {
+    flex: 1 1 auto;
+  }
+
+  .brand {
+    white-space: nowrap;
   }
 
   .nav-toggle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    margin-left: auto;
   }
 
   .nav-links {
     display: none;
-    flex-basis: 100%;
+    flex: 0 0 100%;
     flex-direction: column;
     align-items: stretch;
     gap: 0;
@@ -948,6 +964,11 @@ h2 {
 
   .nav-links.is-open {
     display: flex;
+    padding-top: var(--space-1);
+  }
+
+  .nav-about-group {
+    align-self: flex-start;
   }
 
   .nav-links a {
@@ -1094,6 +1115,29 @@ h2 {
   .footer-bottom {
     align-items: flex-start;
     flex-direction: column;
+  }
+}
+
+@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  .project-track-viewport {
+    overflow: clip;
+  }
+
+  .project-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    width: max-content;
+    gap: var(--space-4);
+    border-top: 0;
+  }
+
+  .project-card {
+    width: min(760px, 75vw);
+    flex-shrink: 0;
+    padding: var(--space-4);
+    border: 0;
+    border-radius: 16px;
+    background: var(--screen-raised);
   }
 }
 
