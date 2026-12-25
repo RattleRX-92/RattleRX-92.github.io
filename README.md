@@ -6,7 +6,7 @@ Website portofolio pribadi yang dirancang dengan estetika modern-editorial untuk
 
 ## Tentang Proyek
 
-Website ini berfungsi sebagai pusat dokumentasi karya interaktif, game edukasi, dan RPG naratif berbasis web. Dibangun secara murni menggunakan teknologi web standar yang ringan, responsif, dan memperhatikan aksesibilitas (*skip-link*, indikator fokus yang jelas, serta dukungan *prefers-reduced-motion*).
+Website ini berfungsi sebagai pusat dokumentasi karya interaktif berbasis web. Dibangun dengan menggunakan teknologi web standar yang ringan, responsif, dan memperhatikan aksesibilitas (*skip-link*, indikator fokus yang jelas, serta dukungan *prefers-reduced-motion*).
 
 ---
 
