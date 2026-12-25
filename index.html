@@ -116,6 +116,9 @@
         <a href="#kontak" class="nav-contact">Hubungi saya ↗</a>
       </nav>
     </div>
+    <div class="scroll-progress" role="progressbar" aria-label="Progres halaman" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <span class="scroll-progress-fill"></span>
+    </div>
   </header>
 
   <main id="main-content">
@@ -477,6 +480,9 @@
                 </div>
               </div>
             </article>
+            <div class="committee-progress" role="progressbar" aria-label="Progres slide dokumentasi prestasi" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1">
+              <span class="committee-progress-fill"></span>
+            </div>
           </div>
           <div class="committee-controls">
             <div class="committee-buttons">
@@ -545,6 +551,9 @@
                 </div>
               </div>
             </article>
+            <div class="committee-progress" role="progressbar" aria-label="Progres slide pengalaman kepanitiaan" aria-valuemin="1" aria-valuemax="2" aria-valuenow="1">
+              <span class="committee-progress-fill"></span>
+            </div>
           </div>
           <div class="committee-controls">
             <div class="committee-buttons">
@@ -586,6 +595,7 @@
         <button type="button" id="docCloseBtn" class="doc-close">Tutup ✕</button>
       </div>
       <div class="doc-body" oncontextmenu="return false;">
+        <p class="doc-loading" role="status" aria-live="polite">Memuat pratinjau dokumen…</p>
         <iframe id="docFrame" class="doc-frame" title="Pratinjau Dokumen PDF" hidden></iframe>
         <img id="docImage" class="doc-image" alt="" draggable="false" hidden>
       </div>
@@ -598,6 +608,8 @@
       const navLinks = document.getElementById('primary-navigation');
       const themeToggle = document.querySelector('.theme-toggle');
       const modal = document.getElementById('docModal');
+      const docBody = modal.querySelector('.doc-body');
+      const docLoading = modal.querySelector('.doc-loading');
       const frame = document.getElementById('docFrame');
       const image = document.getElementById('docImage');
       const titleEl = document.getElementById('docModalTitle');
@@ -656,6 +668,10 @@
           nextSlide.style.setProperty('--committee-slide-offset', direction > 0 ? '1rem' : '-1rem');
           nextSlide.classList.remove('is-entering');
           window.requestAnimationFrame(() => nextSlide.classList.add('is-entering'));
+          const progress = carousel.querySelector('.committee-progress');
+          progress.setAttribute('aria-valuemax', String(slides.length));
+          progress.setAttribute('aria-valuenow', String(state.activeSlide + 1));
+          progress.querySelector('.committee-progress-fill').style.transform = `scaleX(${(state.activeSlide + 1) / slides.length})`;
         }
 
         if (slides.length > 1 && previous && next) {
@@ -664,10 +680,62 @@
           slides.forEach((slide) => {
             slide.addEventListener('animationend', () => slide.classList.remove('is-entering'));
           });
+
+          let touchStart = null;
+          carousel.addEventListener('touchstart', (event) => {
+            if (!window.matchMedia('(max-width: 760px)').matches || event.touches.length !== 1) return;
+            touchStart = {
+              x: event.touches[0].clientX,
+              y: event.touches[0].clientY
+            };
+          }, { passive: true });
+          carousel.addEventListener('touchend', (event) => {
+            if (!touchStart || !window.matchMedia('(max-width: 760px)').matches) {
+              touchStart = null;
+              return;
+            }
+            const deltaX = event.changedTouches[0].clientX - touchStart.x;
+            const deltaY = event.changedTouches[0].clientY - touchStart.y;
+            if (Math.abs(deltaX) >= 40 && Math.abs(deltaX) > Math.abs(deltaY)) {
+              showSlide(deltaX < 0 ? 1 : -1);
+            }
+            touchStart = null;
+          }, { passive: true });
+          carousel.addEventListener('touchcancel', () => {
+            touchStart = null;
+          }, { passive: true });
         }
 
+        const progress = carousel.querySelector('.committee-progress');
+        progress.setAttribute('aria-valuemax', String(slides.length));
+        progress.setAttribute('aria-valuenow', String(state.activeSlide + 1));
+        progress.querySelector('.committee-progress-fill').style.transform = `scaleX(${(state.activeSlide + 1) / slides.length})`;
         state.showSlide = showSlide;
       });
+
+      const header = document.querySelector('.site-header');
+      const pageProgress = document.querySelector('.scroll-progress');
+      const pageProgressFill = pageProgress.querySelector('.scroll-progress-fill');
+      let scrollUpdatePending = false;
+
+      function updateScrollState() {
+        const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = scrollableHeight > 0 ? Math.min(window.scrollY / scrollableHeight, 1) : 0;
+        pageProgressFill.style.transform = `scaleX(${progress})`;
+        pageProgress.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
+        header.classList.toggle('is-floating', window.scrollY > 32);
+        scrollUpdatePending = false;
+      }
+
+      function requestScrollUpdate() {
+        if (scrollUpdatePending) return;
+        scrollUpdatePending = true;
+        window.requestAnimationFrame(updateScrollState);
+      }
+
+      window.addEventListener('scroll', requestScrollUpdate, { passive: true });
+      window.addEventListener('resize', requestScrollUpdate);
+      updateScrollState();
 
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         let currentPhoto = 0;
@@ -704,10 +772,37 @@
       }
 
       document.querySelectorAll('.project-preview').forEach((preview) => {
-        preview.addEventListener('error', () => {
-          preview.closest('.project-media').classList.add('is-unavailable');
-        });
+        const media = preview.closest('.project-media');
+        const setLoaded = () => {
+          media.classList.remove('is-loading');
+          media.setAttribute('aria-busy', 'false');
+        };
+        if (preview.complete) {
+          setLoaded();
+          if (!preview.naturalWidth) media.classList.add('is-unavailable');
+        } else {
+          media.classList.add('is-loading');
+          media.setAttribute('aria-busy', 'true');
+          preview.addEventListener('load', setLoaded, { once: true });
+          preview.addEventListener('error', () => {
+            setLoaded();
+            media.classList.add('is-unavailable');
+          }, { once: true });
+        }
       });
+
+      function setDocumentLoading(isLoading, message) {
+        docBody.classList.toggle('is-loading', isLoading);
+        modal.setAttribute('aria-busy', String(isLoading));
+        docLoading.textContent = message || 'Memuat pratinjau dokumen…';
+        docLoading.hidden = !isLoading && !message;
+        if (message) docLoading.hidden = false;
+      }
+
+      image.addEventListener('load', () => setDocumentLoading(false));
+      image.addEventListener('error', () => setDocumentLoading(false, 'Dokumen gambar tidak dapat dimuat.'));
+      frame.addEventListener('load', () => setDocumentLoading(false));
+      frame.addEventListener('error', () => setDocumentLoading(false, 'Dokumen PDF tidak dapat dimuat.'));
 
       function closeNavigation() {
         navLinks.classList.remove('is-open');
@@ -737,6 +832,8 @@
           const label = btn.getAttribute('data-title') || 'Pratinjau Dokumen';
 
           titleEl.textContent = label;
+          docLoading.hidden = false;
+          setDocumentLoading(true);
 
           if (type === 'image') {
             frame.hidden = true;
@@ -760,6 +857,7 @@
       function closeModal() {
         modal.classList.remove('is-open');
         modal.setAttribute('aria-hidden', 'true');
+        setDocumentLoading(false);
         frame.src = '';
         frame.hidden = true;
         image.src = '';
@@ -816,57 +914,33 @@
           e.preventDefault();
         }
       });
-    })();
-  </script>
 
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-  <script>
-    gsap.registerPlugin(ScrollTrigger);
+      document.addEventListener('click', (event) => {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const target = event.target.closest('.button, .cert-btn');
+        if (!target) return;
 
-    const projectMotion = gsap.matchMedia();
-    projectMotion.add('(min-width: 761px) and (prefers-reduced-motion: no-preference)', () => {
-      const section = document.querySelector('.work-section');
-      const viewport = section.querySelector('.project-track-viewport');
-      const grid = viewport.querySelector('.project-grid');
-      const cards = gsap.utils.toArray('.project-card', grid);
-      const scrollDistance = () => Math.max(grid.scrollWidth - viewport.clientWidth, 0);
+        const bounds = target.getBoundingClientRect();
+        const x = event.detail === 0 ? bounds.left + bounds.width / 2 : event.clientX;
+        const y = event.detail === 0 ? bounds.top + bounds.height / 2 : event.clientY;
+        const particleCount = 8 + Math.floor(Math.random() * 3);
 
-      const horizontalTween = gsap.to(grid, {
-        x: () => -scrollDistance(),
-        ease: 'none',
-        scrollTrigger: {
-          trigger: section,
-          start: 'top 72px',
-          end: () => `+=${scrollDistance()}`,
-          pin: true,
-          scrub: 1,
-          invalidateOnRefresh: true
+        for (let index = 0; index < particleCount; index += 1) {
+          const particle = document.createElement('span');
+          const angle = (Math.PI * 2 * index) / particleCount + Math.random() * .35;
+          const distance = 18 + Math.random() * 30;
+          particle.className = 'pixel-particle';
+          particle.style.left = `${x}px`;
+          particle.style.top = `${y}px`;
+          particle.style.setProperty('--particle-x', `${Math.cos(angle) * distance}px`);
+          particle.style.setProperty('--particle-y', `${Math.sin(angle) * distance}px`);
+          particle.style.setProperty('--particle-rotation', `${Math.random() * 180 - 90}deg`);
+          particle.style.backgroundColor = Math.random() < .5 ? 'var(--pixel)' : 'var(--accent-bright)';
+          particle.addEventListener('animationend', () => particle.remove(), { once: true });
+          document.body.appendChild(particle);
         }
       });
-
-      cards.forEach((card) => {
-        const preview = card.querySelector('.project-preview');
-        if (!preview) return;
-
-        gsap.fromTo(preview, {
-          xPercent: -8,
-          scale: 1.15
-        }, {
-          xPercent: 8,
-          scale: 1.15,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: card,
-            containerAnimation: horizontalTween,
-            start: 'left right',
-            end: 'right left',
-            scrub: true
-          }
-        });
-      });
-    });
+    })();
   </script>
-
 </body>
 </html>
